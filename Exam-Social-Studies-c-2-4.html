@@ -280,7 +280,16 @@
       .analysis-card.correct,.analysis-card.wrong { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
       dialog { display:none!important; }
     }
-  body.mode-quiz .question-card:not(.answered) .social-explanation,body.mode-quiz .question-card:not(.answered) .topic-label{display:none}.original,.teaching{margin:1rem 0;padding:1rem;background:#edf5ff;border:1px solid #cbddee;border-radius:1rem}.original img{display:block;width:100%;max-width:900px;margin:0.6rem auto 0;height:auto}.teaching{background:#FFFFBB}.social-explanation{padding:0}.original img{margin-left:0}.original,.teaching{margin:.8rem 0}.social-explanation .analysis-grid{margin-top:1rem}</style>
+  body.mode-quiz .question-card:not(.answered) .social-explanation,body.mode-quiz .question-card:not(.answered) .topic-label{display:none}.original,.teaching{margin:1rem 0;padding:1rem;background:#edf5ff;border:1px solid #cbddee;border-radius:1rem}.original img{display:block;width:100%;max-width:900px;margin:0.6rem auto 0;height:auto}.teaching{background:#FFFFBB}.social-explanation{padding:0}.original img{margin-left:0}.original,.teaching{margin:.8rem 0}.social-explanation .analysis-grid{margin-top:1rem}
+@media screen {
+  html.toolbar-collapsed { --toolbar-offset: 0px !important; }
+  html.toolbar-collapsed .top-toolbar,
+  html.toolbar-collapsed #mobileFontDock {
+    transform: translateY(calc(-100% - 1rem));
+    pointer-events: none;
+  }
+}
+</style>
 </head>
 <body class="mode-study">
   <script>
@@ -1102,6 +1111,31 @@ match /Exam-Social-Studies-c-2-1/{learnerId}/attempts/{attemptId} {
   const toolbar=$('.top-toolbar'),fontControls=$('#fontControls'),fontDock=$('#mobileFontDock'),primary=$('#toolbarPrimary');
   const smallScreen=matchMedia('(max-width:899px)');
   const updateToolbarOffset=()=>document.documentElement.style.setProperty('--toolbar-offset',`${Math.ceil((smallScreen.matches?fontDock:toolbar).getBoundingClientRect().height)}px`);
+
+  const toolbarRoot = document.documentElement;
+  let turningPoint = Math.max(0, window.scrollY);
+  function revealToolbar() {
+    toolbarRoot.classList.remove('toolbar-collapsed');
+    turningPoint = Math.max(0, window.scrollY);
+  }
+  function onToolbarScroll() {
+    const y = Math.max(0, Math.min(window.scrollY, toolbarRoot.scrollHeight - toolbarRoot.clientHeight));
+    if (y < 8) { revealToolbar(); return; }
+    if (toolbarRoot.classList.contains('toolbar-collapsed')) {
+      turningPoint = Math.max(turningPoint, y);
+      if (turningPoint - y >= 10) revealToolbar();
+    } else {
+      turningPoint = Math.min(turningPoint, y);
+      if (y - turningPoint >= 12 && y >= (smallScreen.matches ? fontDock : toolbar).offsetHeight) {
+        toolbarRoot.classList.add('toolbar-collapsed');
+        turningPoint = y;
+      }
+    }
+  }
+  window.addEventListener('scroll', onToolbarScroll, { passive: true });
+  toolbar.addEventListener('focusin', revealToolbar);
+  fontDock.addEventListener('focusin', revealToolbar);
+  smallScreen.addEventListener('change', revealToolbar);
   const moveFontControls=()=>{
     if(smallScreen.matches){fontDock.hidden=false;if(fontControls.parentElement!==fontDock)fontDock.append(fontControls);}
     else {if(fontControls.parentElement!==primary)primary.insertBefore(fontControls,primary.querySelector('.toolbar-spacer'));fontDock.hidden=true;}
