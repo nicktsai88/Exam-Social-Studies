@@ -43,7 +43,21 @@ a.back-home,.back-home a,a.back-home:hover,.back-home a:hover{box-shadow:0 0 0 3
 <style>
 .matrix .cell.round-done{outline:3px solid #72ff39;outline-offset:0;border:1px solid #285e34;border-radius:7px;font-weight:800;box-shadow:0 0 6px 2px #72ff3960}
 .matrix td:has(.round-done){padding-block:10px}
-</style></head>
+</style><style id="lesson-button">
+.card .unit-head>a{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;
+ border:1px solid rgba(0,0,0,.18);border-radius:11px;background-color:var(--subject);
+ background-image:linear-gradient(180deg,rgba(255,255,255,.07),transparent 45%,rgba(0,0,0,.14));
+ color:#fff;font-size:.85rem;font-weight:800;line-height:1.2;white-space:nowrap;text-decoration:none;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 color-mix(in srgb,var(--subject) 65%,black),0 5px 8px #0003;
+ touch-action:manipulation;transition:transform .12s,box-shadow .12s;
+}
+@media(hover:hover){.card .unit-head>a:hover{transform:translateY(-1px);text-decoration:none}}
+.card .unit-head>a:focus-visible{outline:3px solid var(--subject);outline-offset:4px}
+.card .unit-head>a:active{transform:translateY(2px);box-shadow:inset 0 1px 2px #0003,0 1px 0 var(--subject)}
+@media(prefers-reduced-motion:reduce){.card .unit-head>a{transition:none}}
+</style>
+</head>
 <body><main class="wrap"><header><a class="back-home" href="https://nicktsai88.github.io/List/">↩ 返回快樂學習百寶箱</a><div class="pill">📚 國中會考・社會科</div><h1>社會科解析目錄</h1><p>依題庫分類，快速找到每一回的解析教學</p><div class="pill">☁️ Firebase 雲端同步版 v3</div><div class="pill" id="stats"></div><div class="toolbar"><button type="button" class="btn" id="addGroup">＋ 新增主要分類</button><input class="search" id="search" type="search" placeholder="🔎 搜尋分類或解析項目" aria-label="搜尋分類或解析項目"></div><div class="notice" id="syncStatus">☁️ 正在連線雲端；連線完成後可跨裝置同步。</div><div class="toolbar"><button type="button" class="btn secondary" id="export">⬇ 匯出備份</button><button type="button" class="btn secondary" id="import">⬆ 匯入備份</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></header><section class="dashboard" aria-labelledby="dashTitle"><h2 id="dashTitle">社會科闖關儀表板</h2><div id="visual"></div><details><summary>三人累計紀錄（全部題庫）</summary><div id="summary"></div></details></section><div id="groups"></div><footer>✍️ 可新增分類與解析連結，也可標記完成進度</footer></main><div class="modal-back" id="modal" hidden><form class="modal" id="form"><h2 id="modalTitle"></h2><label class="field">名稱 <input id="name" maxlength="100" required placeholder="例如：第 1 回解析"></label><label class="field" id="urlField">解析網址或檔名（可稍後填寫）<input id="url" maxlength="2048" placeholder="例如：geography-01.html 或 https://..."></label><div class="modal-actions"><button class="btn secondary" type="button" id="cancel">取消</button><button class="btn" type="submit">儲存</button></div></form></div><div class="modal-back" id="coverModal" hidden><form class="modal" id="coverForm" aria-labelledby="coverTitle"><h2 id="coverTitle">書本封面</h2><label class="field">選擇封面圖片<input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="cover-hint">支援 JPG、PNG、WebP，每張最多 5 MB。選好圖片後，按「上傳並儲存」同步到雲端。</p><img id="coverPreview" class="cover-preview" alt="封面預覽" hidden><progress id="coverProgress" class="cover-progress" max="100" value="0" hidden></progress><p id="coverStatus" class="cover-hint" role="status" aria-live="polite"></p><div class="modal-actions"><button type="button" class="btn secondary" id="coverCancel">取消</button><button type="submit" class="btn" id="coverSave" disabled>上傳並儲存</button></div></form></div><div id="toast" role="status" hidden></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
